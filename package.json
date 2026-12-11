@@ -5,9 +5,20 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist", "README.md"],
-  "engines": { "node": ">=20" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs/USAGE.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepare": "npm run build",
@@ -15,6 +26,22 @@
     "test": "npm run build && node --test",
     "prepublishOnly": "npm test"
   },
-  "devDependencies": { "typescript": "^5.7.3" },
-  "keywords": ["indexnow", "seo", "sitemap", "search-engine", "typescript"]
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  },
+  "keywords": [
+    "indexnow",
+    "seo",
+    "sitemap",
+    "search-engine",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/190Hollyberry/open-indexnow.git"
+  },
+  "homepage": "https://github.com/190Hollyberry/open-indexnow#readme",
+  "bugs": {
+    "url": "https://github.com/190Hollyberry/open-indexnow/issues"
+  }
 }
