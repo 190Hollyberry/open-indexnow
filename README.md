@@ -66,3 +66,8 @@ IndexNow submission is a notification that a URL changed; it does not guarantee 
 ## License
 
 OpenIndexNow is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the conditions in the license.
+
+
+## Submission responses
+
+HTTP 200 means the endpoint received the submission; HTTP 202 is also treated as accepted while key verification is pending. Neither response guarantees crawling, indexing, ranking, or traffic.
