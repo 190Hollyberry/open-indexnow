@@ -297,3 +297,22 @@ test("HTTP 202 is reported as accepted while key verification is pending", async
   assert.equal(result.rejected, 0);
   assert.equal(result.batches[0].status, 202);
 });
+
+
+test("constructor rejects credentialed and nonstandard-port key locations", () => {
+  for (const keyLocation of [
+    "https://user:pass@example.com/key.txt",
+    "https://example.com:8443/key.txt"
+  ]) {
+    assert.throws(() => new IndexNowClient({
+      host: "example.com", key: "test-key-123", keyLocation
+    }), /configured host/);
+  }
+});
+
+test("validateUrls rejects URLs containing embedded credentials", () => {
+  assert.deepEqual(
+    validateUrls(["https://user:pass@example.com/private"], "example.com"),
+    []
+  );
+});
