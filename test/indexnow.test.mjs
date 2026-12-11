@@ -80,17 +80,13 @@ test("constructor rejects insecure key locations and invalid batch sizes", () =>
 });
 
 test("sitemap discovery blocks cross-host sitemap references by default", async () => {
-  await assert.rejects(
-    discoverSitemapUrls("https://example.com/sitemap.xml", {
-      fetch: async () => new Response(
-        '<sitemapindex><sitemap><loc>https://evil.example/other.xml</loc></sitemap></sitemapindex>',
-        { status: 200 }
-      )
-    }).then(urls => {
-      // No external document is fetched; root document contains no page URLs.
-      assert.deepEqual(urls, []);
-    })
-  );
+  const urls = await discoverSitemapUrls("https://example.com/sitemap.xml", {
+    fetch: async () => new Response(
+      '<sitemapindex><sitemap><loc>https://evil.example/other.xml</loc></sitemap></sitemapindex>',
+      { status: 200 }
+    )
+  });
+  assert.deepEqual(urls, []);
 });
 
 test("sitemap discovery enforces positive limits", async () => {
