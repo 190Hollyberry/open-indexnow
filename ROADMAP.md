@@ -11,6 +11,7 @@ This roadmap describes intended work, not guaranteed delivery dates. Priorities 
 - [x] Automated tests and GitHub Actions CI.
 - [x] MIT license and usage documentation.
 - [x] Inspect the npm package tarball and verify installation, ESM imports, and TypeScript declarations in a clean consumer project.
+- [x] Test Node.js 20, 22, and 24 in CI.
 - [ ] Publish the first tagged GitHub release after release checks pass.
 - [ ] Gather feedback from independent users before declaring production maturity.
 
@@ -20,7 +21,6 @@ This roadmap describes intended work, not guaranteed delivery dates. Priorities 
 - Add optional bounded retry/backoff controls with clear rate-limit behavior.
 - Improve structured logging and typed error reporting.
 - Add examples for common CMS and deployment workflows.
-- [x] Test Node.js 20, 22, and 24 in CI.
 
 ## Longer-term ideas
 
