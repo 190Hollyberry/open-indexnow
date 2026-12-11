@@ -6,6 +6,8 @@ export interface IndexNowOptions {
   keyLocation: string;
   endpoint?: string;
   batchSize?: number;
+  /** Maximum time in milliseconds allowed for each submission request. Defaults to 15000. */
+  timeoutMs?: number;
   fetch?: typeof fetch;
 }
 
@@ -41,7 +43,14 @@ export class IndexNowClient {
     }
     if (keyUrl.protocol !== "https:") throw new Error("keyLocation must use HTTPS");
     const endpoint = options.endpoint ?? "https://api.indexnow.org/indexnow";
-    if (new URL(endpoint).protocol !== "https:") throw new Error("endpoint must use HTTPS");
+    const endpointUrl = new URL(endpoint);
+    if (endpointUrl.protocol !== "https:" || endpointUrl.username || endpointUrl.password) {
+      throw new Error("endpoint must use HTTPS and must not include credentials");
+    }
+    const timeoutMs = options.timeoutMs ?? 15_000;
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 1) {
+      throw new Error("timeoutMs must be a positive integer");
+    }
     const batchSize = options.batchSize ?? 10_000;
     if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10_000) {
       throw new Error("batchSize must be an integer between 1 and 10000");
@@ -52,6 +61,7 @@ export class IndexNowClient {
       keyLocation: keyUrl.toString(),
       endpoint,
       batchSize,
+      timeoutMs,
       fetcher: options.fetch ?? fetch
     };
   }
@@ -64,6 +74,7 @@ export class IndexNowClient {
       try {
         const response = await this.options.fetcher(this.options.endpoint, {
           method: "POST",
+          signal: AbortSignal.timeout(this.options.timeoutMs),
           headers: { "content-type": "application/json; charset=utf-8" },
           body: JSON.stringify({
             host: this.options.host,
