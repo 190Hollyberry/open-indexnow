@@ -2,6 +2,10 @@ export interface SitemapOptions {
   fetch?: typeof fetch;
   maxSitemaps?: number;
   maxUrls?: number;
+  /** Maximum time in milliseconds allowed for each sitemap request. Defaults to 15000. */
+  timeoutMs?: number;
+  /** Maximum response body size in bytes for each sitemap. Defaults to 5242880 (5 MiB). */
+  maxBytesPerSitemap?: number;
   /** Hosts permitted to serve sitemap documents. Defaults to the root sitemap host. */
   allowedSitemapHosts?: readonly string[];
 }
@@ -18,6 +22,14 @@ export async function discoverSitemapUrls(
   const fetcher = options.fetch ?? fetch;
   const maxSitemaps = options.maxSitemaps ?? 100;
   const maxUrls = options.maxUrls ?? 50_000;
+  const timeoutMs = options.timeoutMs ?? 15_000;
+  const maxBytesPerSitemap = options.maxBytesPerSitemap ?? 5 * 1024 * 1024;
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1) {
+    throw new Error("timeoutMs must be a positive integer");
+  }
+  if (!Number.isInteger(maxBytesPerSitemap) || maxBytesPerSitemap < 1) {
+    throw new Error("maxBytesPerSitemap must be a positive integer");
+  }
   if (!Number.isInteger(maxSitemaps) || maxSitemaps < 1) {
     throw new Error("maxSitemaps must be a positive integer");
   }
@@ -38,14 +50,14 @@ export async function discoverSitemapUrls(
     const current = queue.shift()!;
     if (visited.has(current)) continue;
     visited.add(current);
-    const response = await fetcher(current);
+    const response = await fetcher(current, { signal: AbortSignal.timeout(timeoutMs) });
     if (!response.ok) throw new Error(`Could not fetch sitemap ${current}: HTTP ${response.status}`);
     // Check the final URL too, so redirects cannot silently leave the allowlist.
     const finalUrl = response.url ? new URL(response.url) : new URL(current);
     if (!allowedHosts.has(finalUrl.hostname.toLowerCase())) {
       throw new Error(`Sitemap redirected to a host that is not allowed: ${finalUrl.hostname}`);
     }
-    const xml = await response.text();
+    const xml = await readSitemapBody(response, maxBytesPerSitemap);
 
     for (const match of xml.matchAll(/<(?:[\w.-]+:)?sitemap\b[^>]*>[\s\S]*?<(?:[\w.-]+:)?loc[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?loc>/gi)) {
       const loc = decodeXml(match[1]!.trim());
@@ -82,4 +94,28 @@ function decodeXml(value: string): string {
           (codePoint >= 0xd800 && codePoint <= 0xdfff)) return entity;
       return String.fromCodePoint(codePoint);
     });
+}
+
+async function readSitemapBody(response: Response, maxBytes: number): Promise<string> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let xml = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error(`Sitemap response exceeds maxBytesPerSitemap (${maxBytes} bytes)`);
+      }
+      xml += decoder.decode(value, { stream: true });
+    }
+    xml += decoder.decode();
+    return xml;
+  } finally {
+    reader.releaseLock();
+  }
 }
