@@ -12,6 +12,8 @@ This roadmap describes intended work, not guaranteed delivery dates. Priorities 
 - [x] MIT license and usage documentation.
 - [x] Inspect the npm package tarball and verify installation, ESM imports, and TypeScript declarations in a clean consumer project.
 - [x] Test Node.js 20, 22, and 24 in CI.
+- [x] Add community testing guidance and an early-tester issue.
+- [x] Add a documented GitHub Actions sitemap-submission example.
 - [ ] Publish the first tagged GitHub release after release checks pass.
 - [ ] Gather feedback from independent users before declaring production maturity.
 
@@ -20,7 +22,7 @@ This roadmap describes intended work, not guaranteed delivery dates. Priorities 
 - Continue expanding tests for sitemap edge cases, redirects, malformed XML, and network failures.
 - Add optional bounded retry/backoff controls with clear rate-limit behavior.
 - Improve structured logging and typed error reporting.
-- Add examples for common CMS and deployment workflows.
+- Add change-aware GitHub Actions and CMS/deployment workflow examples.
 
 ## Longer-term ideas
 
