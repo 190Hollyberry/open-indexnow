@@ -1,0 +1,61 @@
+# OpenIndexNow
+
+A small, dependency-free TypeScript toolkit for discovering URLs from XML sitemaps and submitting them to the [IndexNow](https://www.indexnow.org/) protocol.
+
+> Status: initial public scaffold. The API is intentionally small; verify provider requirements and run the test suite before using it in production.
+
+## Features
+
+- Submit one URL or a batch of URLs to an IndexNow-compatible endpoint.
+- Discover URLs from XML sitemaps, including sitemap indexes.
+- Chunk large submissions and report each request result.
+- Validate URLs against the configured host.
+- No runtime dependencies; works with Node.js 20+.
+
+## Quick start
+
+```bash
+npm install open-indexnow
+```
+
+```ts
+import { IndexNowClient, discoverSitemapUrls } from "open-indexnow";
+
+const urls = await discoverSitemapUrls("https://example.com/sitemap.xml");
+const client = new IndexNowClient({
+  host: "example.com",
+  key: process.env.INDEXNOW_KEY!,
+  keyLocation: "https://example.com/INDEXNOW_KEY.txt",
+});
+
+const result = await client.submit(urls);
+console.log(result);
+```
+
+The key file must be publicly available at the key location and contain the exact key. Keep the key private in your environment/configuration; do not commit secrets.
+
+## API
+
+- `new IndexNowClient(options)`: configure host, key, endpoint and request settings.
+- `client.submit(urls)`: submit URLs in batches and return per-batch outcomes.
+- `discoverSitemapUrls(url, options?)`: recursively read a sitemap or sitemap index.
+- `validateUrls(urls, host)`: keep valid HTTP(S) URLs belonging to the configured host.
+
+See [docs/USAGE.md](docs/USAGE.md) for options, examples and operational guidance.
+
+## Development
+
+```bash
+npm install
+npm test
+npm run typecheck
+npm run build
+```
+
+## Protocol notes
+
+IndexNow submission is a notification that a URL changed; it does not guarantee crawling, indexing, ranking, or traffic. Submit only URLs you are authorized to manage and that are useful to searchers. Respect provider rate limits and terms.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
