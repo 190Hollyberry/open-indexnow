@@ -33,7 +33,7 @@ const previouslySubmitted = ["https://example.com/"];
 const changed = findUnseenUrls(sameHost, previouslySubmitted);
 ```
 
-Sitemap indexes are followed recursively. Set `maxSitemaps` and `maxUrls` to bound work on large sitemap trees. Each request also has a 15-second timeout by default, and each sitemap response is streamed with a 5 MiB size limit by default. Override these with `timeoutMs` and `maxBytesPerSitemap` when needed. For safety, sitemap documents are fetched only from the root sitemap's hostname by default. If your sitemap index intentionally references another trusted host, pass it explicitly with `allowedSitemapHosts: ["example.com", "static.example.net"]`. Redirect destinations are checked against the same allowlist.
+Sitemap indexes are followed recursively. Set `maxSitemaps` and `maxUrls` to bound work on large sitemap trees. Each request also has a 15-second timeout by default, and each sitemap response is streamed with a 5 MiB size limit by default. Override these with `timeoutMs` and `maxBytesPerSitemap` when needed. For safety, sitemap documents are fetched only from the root sitemap's hostname by default. If your sitemap index intentionally references another trusted host, pass it explicitly with `allowedSitemapHosts: ["example.com", "static.example.net"]`. Redirects are followed manually, and each destination is checked against the same allowlist before another request is made.
 
 ## Incremental submissions
 
