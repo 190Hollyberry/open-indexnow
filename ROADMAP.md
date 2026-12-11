@@ -10,13 +10,13 @@ This roadmap describes intended work, not guaranteed delivery dates. Priorities 
 - [x] Incremental URL comparison helper.
 - [x] Automated tests and GitHub Actions CI.
 - [x] MIT license and usage documentation.
-- [ ] Validate clean installation from a GitHub clone and inspect the npm package tarball.
+- [x] Inspect the npm package tarball and verify installation, ESM imports, and TypeScript declarations in a clean consumer project.
 - [ ] Publish the first tagged GitHub release after release checks pass.
 - [ ] Gather feedback from independent users before declaring production maturity.
 
 ## Potential 0.2.x improvements
 
-- Expand tests for sitemap edge cases, redirects, malformed XML, and network failures.
+- Continue expanding tests for sitemap edge cases, redirects, malformed XML, and network failures.
 - Add optional bounded retry/backoff controls with clear rate-limit behavior.
 - Improve structured logging and typed error reporting.
 - Add examples for common CMS and deployment workflows.
