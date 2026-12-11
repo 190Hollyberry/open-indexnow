@@ -44,3 +44,58 @@ test("sitemap discovery reads URL entries and sitemap indexes", async () => {
   });
   assert.deepEqual(urls, ["https://example.com/a&b", "https://example.com/c"]);
 });
+
+import { findUnseenUrls } from "../dist/index.js";
+
+test("findUnseenUrls returns only new normalized HTTP(S) URLs", () => {
+  assert.deepEqual(
+    findUnseenUrls(
+      ["https://example.com/new", "https://example.com/old", "https://example.com/new", "mailto:a@b.test"],
+      ["https://example.com/old"]
+    ),
+    ["https://example.com/new"]
+  );
+});
+
+test("submit reports endpoint failures without losing batch details", async () => {
+  const client = new IndexNowClient({
+    host: "example.com", key: "test-key",
+    keyLocation: "https://example.com/key.txt",
+    fetch: async () => new Response(null, { status: 429 })
+  });
+  const result = await client.submit(["https://example.com/a"]);
+  assert.equal(result.accepted, 0);
+  assert.equal(result.rejected, 1);
+  assert.equal(result.batches[0].status, 429);
+  assert.match(result.batches[0].error, /429/);
+});
+
+test("constructor rejects insecure key locations and invalid batch sizes", () => {
+  assert.throws(() => new IndexNowClient({
+    host: "example.com", key: "k", keyLocation: "http://example.com/key.txt"
+  }), /HTTPS/);
+  assert.throws(() => new IndexNowClient({
+    host: "example.com", key: "k", keyLocation: "https://example.com/key.txt", batchSize: 10001
+  }), /batchSize/);
+});
+
+test("sitemap discovery blocks cross-host sitemap references by default", async () => {
+  await assert.rejects(
+    discoverSitemapUrls("https://example.com/sitemap.xml", {
+      fetch: async () => new Response(
+        '<sitemapindex><sitemap><loc>https://evil.example/other.xml</loc></sitemap></sitemapindex>',
+        { status: 200 }
+      )
+    }).then(urls => {
+      // No external document is fetched; root document contains no page URLs.
+      assert.deepEqual(urls, []);
+    })
+  );
+});
+
+test("sitemap discovery enforces positive limits", async () => {
+  await assert.rejects(
+    discoverSitemapUrls("https://example.com/sitemap.xml", { maxUrls: 0 }),
+    /maxUrls/
+  );
+});
