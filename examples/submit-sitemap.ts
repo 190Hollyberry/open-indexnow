@@ -8,6 +8,7 @@ import {
 const host = process.env.SITE_HOST;
 const key = process.env.INDEXNOW_KEY;
 const sitemapUrl = process.env.SITEMAP_URL;
+const keyLocation = process.env.INDEXNOW_KEY_LOCATION || ( "https://" + host + "/INDEXNOW_KEY.txt" );
 
 if (!host || !key || !sitemapUrl) {
   throw new Error("Set SITE_HOST, INDEXNOW_KEY, and SITEMAP_URL before running this example.");
@@ -26,7 +27,7 @@ if (newUrls.length === 0) {
   const client = new IndexNowClient({
     host,
     key,
-    keyLocation: "https://" + host + "/" + key + ".txt"
+    keyLocation
   });
   const result = await client.submit(newUrls);
   console.log(JSON.stringify(result, null, 2));
