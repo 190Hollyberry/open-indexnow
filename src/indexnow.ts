@@ -86,8 +86,9 @@ export class IndexNowClient {
             urlList: batch
           })
         });
-        batches.push({ urls: batch, ok: response.ok, status: response.status,
-          ...(!response.ok ? { error: `IndexNow endpoint returned HTTP ${response.status}` } : {}) });
+        const ok = response.status === 200 || response.status === 202;
+        batches.push({ urls: batch, ok, status: response.status,
+          ...(!ok ? { error: `IndexNow endpoint returned HTTP ${response.status}` } : {}) });
       } catch (error) {
         batches.push({ urls: batch, ok: false,
           error: error instanceof Error ? error.message : String(error) });
