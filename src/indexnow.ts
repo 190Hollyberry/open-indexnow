@@ -29,7 +29,10 @@ export class IndexNowClient {
   private readonly options: Required<Omit<IndexNowOptions, "fetch">> & { fetcher: typeof fetch };
 
   constructor(options: IndexNowOptions) {
-    if (!options.host.trim() || !options.key.trim()) throw new Error("host and key are required");
+    if (!options.host.trim()) throw new Error("host is required");
+    if (!/^[a-zA-Z0-9-]{8,128}$/.test(options.key)) {
+      throw new Error("key must be 8 to 128 characters using only letters, numbers, or hyphens");
+    }
     const hostUrl = new URL("https://" + options.host);
     if (hostUrl.hostname.toLowerCase() !== options.host.toLowerCase() ||
         hostUrl.port || hostUrl.username || hostUrl.password ||
