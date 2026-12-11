@@ -251,3 +251,24 @@ test("submission timeout and network errors are reported per batch", async () =>
   assert.equal(result.rejected, 1);
   assert.match(result.batches[0].error, /timed out/);
 });
+
+
+test("sitemap redirect hops receive fresh per-request timeout signals", async () => {
+  const signals = [];
+  await discoverSitemapUrls("https://example.com/sitemap.xml", {
+    timeoutMs: 2000,
+    fetch: async (url, init) => {
+      signals.push(init.signal);
+      if (url.endsWith("/sitemap.xml")) {
+        return new Response(null, {
+          status: 302,
+          headers: { location: "/final.xml" }
+        });
+      }
+      return new Response("<urlset></urlset>", { status: 200 });
+    }
+  });
+  assert.equal(signals.length, 2);
+  assert.ok(signals.every(signal => signal instanceof AbortSignal));
+  assert.notEqual(signals[0], signals[1]);
+});
