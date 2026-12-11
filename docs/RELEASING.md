@@ -7,7 +7,7 @@ OpenIndexNow is currently an early-stage project. Do not publish a release until
 - [ ] Confirm the intended version in `package.json` and `CHANGELOG.md`.
 - [ ] Run `npm install`, `npm run typecheck`, `npm test`, and `npm run build` from a clean checkout. This repository currently has no committed lockfile, so use `npm install` rather than `npm ci`.
 - [ ] Run `npm pack --dry-run` and inspect the file list. Confirm it includes compiled JavaScript, declaration files, README, usage documentation, and LICENSE, and excludes tests, source secrets, `.env` files, and local artifacts.
-- [ ] Install the package into a separate empty test project and verify ESM imports and TypeScript declarations.
+- [x] CI installs the packed archive into a separate empty test project and verifies ESM imports and TypeScript declarations. Repeat locally from the exact release commit if a maintainer wants an independent check.
 - [ ] Verify the README examples against the built package.
 - [ ] Review the Git diff and ensure no credentials, private URLs, or personal data are included.
 - [ ] Confirm the CI workflow is green on the exact commit to be released.
