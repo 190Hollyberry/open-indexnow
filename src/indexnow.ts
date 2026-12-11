@@ -28,7 +28,16 @@ export class IndexNowClient {
 
   constructor(options: IndexNowOptions) {
     if (!options.host.trim() || !options.key.trim()) throw new Error("host and key are required");
+    const hostUrl = new URL("https://" + options.host);
+    if (hostUrl.hostname.toLowerCase() !== options.host.toLowerCase() ||
+        hostUrl.pathname !== "/" || hostUrl.search || hostUrl.hash) {
+      throw new Error("host must be a hostname without a scheme, port, path, query, or fragment");
+    }
+    const host = hostUrl.hostname.toLowerCase();
     const keyUrl = new URL(options.keyLocation);
+    if (keyUrl.hostname.toLowerCase() !== host) {
+      throw new Error("keyLocation must be hosted on the configured host");
+    }
     if (keyUrl.protocol !== "https:") throw new Error("keyLocation must use HTTPS");
     const endpoint = options.endpoint ?? "https://api.indexnow.org/indexnow";
     if (new URL(endpoint).protocol !== "https:") throw new Error("endpoint must use HTTPS");
@@ -37,7 +46,7 @@ export class IndexNowClient {
       throw new Error("batchSize must be an integer between 1 and 10000");
     }
     this.options = {
-      host: options.host,
+      host,
       key: options.key,
       keyLocation: keyUrl.toString(),
       endpoint,
