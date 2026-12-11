@@ -33,7 +33,7 @@ const previouslySubmitted = ["https://example.com/"];
 const changed = findUnseenUrls(sameHost, previouslySubmitted);
 ```
 
-Sitemap indexes are followed recursively. Set `maxSitemaps` and `maxUrls` to bound work on large sitemap trees. For safety, sitemap documents are fetched only from the root sitemap's hostname by default. If your sitemap index intentionally references another trusted host, pass it explicitly with `allowedSitemapHosts: ["example.com", "static.example.net"]`. Redirect destinations are checked against the same allowlist.
+Sitemap indexes are followed recursively. Set `maxSitemaps` and `maxUrls` to bound work on large sitemap trees. Each request also has a 15-second timeout by default, and each sitemap response is streamed with a 5 MiB size limit by default. Override these with `timeoutMs` and `maxBytesPerSitemap` when needed. For safety, sitemap documents are fetched only from the root sitemap's hostname by default. If your sitemap index intentionally references another trusted host, pass it explicitly with `allowedSitemapHosts: ["example.com", "static.example.net"]`. Redirect destinations are checked against the same allowlist.
 
 ## Incremental submissions
 
@@ -47,6 +47,7 @@ Each batch result includes the URLs, success flag, HTTP status when available, a
 
 - Never commit the IndexNow key or environment files.
 - Only submit URLs on the configured host.
-- Keep sitemap discovery limits in place for externally supplied sitemap URLs.
+- Keep sitemap count, URL count, response-size, and timeout limits in place for externally supplied sitemap URLs.
+- Treat sitemap URLs as untrusted input in server-side deployments. Use a network-level egress policy if the service may process arbitrary user-supplied URLs; hostname allowlists alone are not a complete defense against DNS rebinding or access to private network addresses.
 - Retry transient network errors with a bounded backoff in your application.
 - Check the current IndexNow protocol documentation and provider-specific limits before production deployment.
