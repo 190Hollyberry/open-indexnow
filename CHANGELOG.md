@@ -18,6 +18,9 @@ Initial public-preview release candidate. This version is early-stage and has no
 ### Safety and reliability
 
 - HTTPS validation for IndexNow key locations and endpoints.
+- IndexNow key format validation (8–128 alphanumeric or hyphen characters).
+- HTTP 202 responses treated as accepted while key verification is pending.
+- Configurable per-request timeouts for submissions and sitemap fetches.
 - Host validation rejects configured host ports, paths, credentials, queries, and fragments.
 - Sitemap document host allowlisting, with explicit trusted-host opt-in.
 - Sitemap redirects are followed manually and each redirect target is checked before the next request.
