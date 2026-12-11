@@ -41,7 +41,7 @@ Use `findUnseenUrls(currentUrls, previouslySeenUrls)` to calculate the differenc
 
 ## Result handling
 
-Each batch result includes the URLs, success flag, HTTP status when available, and an error message on failure. A successful HTTP response means the endpoint accepted the request; it does not mean the URLs have been crawled or indexed.
+Each batch result includes the URLs, success flag, HTTP status when available, and an error message on failure. HTTP 200 means the endpoint received the submission. HTTP 202 is also treated as accepted while key verification is pending. Neither response guarantees crawling or indexing.
 
 ## Safety and operational notes
 
@@ -51,3 +51,8 @@ Each batch result includes the URLs, success flag, HTTP status when available, a
 - Treat sitemap URLs as untrusted input in server-side deployments. Use a network-level egress policy if the service may process arbitrary user-supplied URLs; hostname allowlists alone are not a complete defense against DNS rebinding or access to private network addresses.
 - Retry transient network errors with a bounded backoff in your application.
 - Check the current IndexNow protocol documentation and provider-specific limits before production deployment.
+
+
+## IndexNow key requirements
+
+Use a key containing 8–128 characters, with letters, numbers, or hyphens only. Host the exact key as a UTF-8 text file at the configured HTTPS `keyLocation` before submitting URLs. A key file placed below the host root can restrict which URL paths it authorizes; use a root-level key file when submitting URLs across the entire host.
