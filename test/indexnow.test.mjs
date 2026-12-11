@@ -212,3 +212,42 @@ test("sitemap discovery follows same-host redirects manually", async () => {
   ]);
   assert.ok(requested.every(item => item.redirect === "manual"));
 });
+
+
+test("submission requests include a configurable timeout signal", async () => {
+  let receivedSignal;
+  const client = new IndexNowClient({
+    host: "example.com", key: "k", keyLocation: "https://example.com/key.txt",
+    timeoutMs: 2500,
+    fetch: async (_url, init) => {
+      receivedSignal = init.signal;
+      return new Response(null, { status: 200 });
+    }
+  });
+  const result = await client.submit(["https://example.com/page"]);
+  assert.equal(result.accepted, 1);
+  assert.ok(receivedSignal instanceof AbortSignal);
+  assert.equal(receivedSignal.aborted, false);
+});
+
+test("constructor rejects invalid submission timeouts and credentialed endpoints", () => {
+  assert.throws(() => new IndexNowClient({
+    host: "example.com", key: "k", keyLocation: "https://example.com/key.txt",
+    timeoutMs: 0
+  }), /timeoutMs/);
+  assert.throws(() => new IndexNowClient({
+    host: "example.com", key: "k", keyLocation: "https://example.com/key.txt",
+    endpoint: "https://user:pass@example.net/indexnow"
+  }), /credentials/);
+});
+
+test("submission timeout and network errors are reported per batch", async () => {
+  const client = new IndexNowClient({
+    host: "example.com", key: "k", keyLocation: "https://example.com/key.txt",
+    fetch: async () => { throw new Error("request timed out"); }
+  });
+  const result = await client.submit(["https://example.com/page"]);
+  assert.equal(result.accepted, 0);
+  assert.equal(result.rejected, 1);
+  assert.match(result.batches[0].error, /timed out/);
+});
