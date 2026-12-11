@@ -15,6 +15,5 @@
     "prepublishOnly": "npm test"
   },
   "devDependencies": { "typescript": "^5.7.3" },
-  "license": "MIT",
   "keywords": ["indexnow", "seo", "sitemap", "search-engine", "typescript"]
 }
