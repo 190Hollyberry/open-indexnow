@@ -1,0 +1,19 @@
+{
+  "name": "open-indexnow",
+  "version": "0.1.0",
+  "description": "Dependency-free TypeScript client and sitemap URL discovery for IndexNow.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "license": "MIT",
+  "keywords": ["indexnow", "seo", "sitemap", "search-engine", "typescript"]
+}
