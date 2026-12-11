@@ -1,13 +1,15 @@
 # OpenIndexNow
 
+[![CI](https://github.com/190Hollyberry/open-indexnow/actions/workflows/ci.yml/badge.svg)](https://github.com/190Hollyberry/open-indexnow/actions/workflows/ci.yml)
+
 A small, dependency-free TypeScript toolkit for discovering URLs from XML sitemaps and submitting them to the [IndexNow](https://www.indexnow.org/) protocol.
 
-> Status: early development (0.1.0). CI builds and tests the project on Node.js 22. Review provider requirements and validate your deployment before production use.
+> Status: early development (0.1.0). CI builds, type-checks, and tests the project on Node.js 20 and 22. Review provider requirements and validate your deployment before production use.
 
 ## Features
 
 - Submit one URL or a batch of URLs to an IndexNow-compatible endpoint.
-- Discover URLs from XML sitemaps, including sitemap indexes.
+- Discover URLs from XML sitemaps, including sitemap indexes and CDATA-wrapped locations.
 - Chunk large submissions and report each request result.
 - Validate URLs against the configured host.
 - Calculate newly discovered URLs against a prior snapshot.
