@@ -14,8 +14,10 @@
   "files": [
     "dist",
     "README.md",
-    "docs/USAGE.md"
+    "docs/USAGE.md",
+    "LICENSE"
   ],
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },
