@@ -2,7 +2,7 @@
 
 A small, dependency-free TypeScript toolkit for discovering URLs from XML sitemaps and submitting them to the [IndexNow](https://www.indexnow.org/) protocol.
 
-> Status: initial public scaffold. The API is intentionally small; verify provider requirements and run the test suite before using it in production.
+> Status: early development (0.1.0). CI builds and tests the project on Node.js 22. Review provider requirements and validate your deployment before production use.
 
 ## Features
 
@@ -10,6 +10,8 @@ A small, dependency-free TypeScript toolkit for discovering URLs from XML sitema
 - Discover URLs from XML sitemaps, including sitemap indexes.
 - Chunk large submissions and report each request result.
 - Validate URLs against the configured host.
+- Calculate newly discovered URLs against a prior snapshot.
+- Restrict sitemap document fetching to an explicit host allowlist.
 - No runtime dependencies; works with Node.js 20+.
 
 ## Quick start
@@ -40,6 +42,7 @@ The key file must be publicly available at the key location and contain the exac
 - `client.submit(urls)`: submit URLs in batches and return per-batch outcomes.
 - `discoverSitemapUrls(url, options?)`: recursively read a sitemap or sitemap index.
 - `validateUrls(urls, host)`: keep valid HTTP(S) URLs belonging to the configured host.
+- `findUnseenUrls(currentUrls, previouslySeenUrls)`: calculate URLs not present in a previous snapshot.
 
 See [docs/USAGE.md](docs/USAGE.md) for options, examples and operational guidance.
 
