@@ -50,6 +50,10 @@ The key file must be publicly available at the key location and contain the exac
 
 See [docs/USAGE.md](docs/USAGE.md) for options, examples and operational guidance.
 
+## GitHub Actions example
+
+A ready-to-adapt workflow for scheduled or manual sitemap submissions is available in [docs/GITHUB_ACTIONS.md](docs/GITHUB_ACTIONS.md), with the [workflow YAML](examples/github-actions/indexnow.yml) and [submission script](examples/github-actions/indexnow-submit.mjs). It submits all URLs found in the sitemap each run; it does not yet track changed URLs.
+
 ## Development
 
 ```bash
@@ -66,7 +70,6 @@ IndexNow submission is a notification that a URL changed; it does not guarantee 
 ## License
 
 OpenIndexNow is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the conditions in the license.
-
 
 ## Submission responses
 
