@@ -136,3 +136,35 @@ test("constructor rejects ports and credentials in configured host", () => {
     host: "user@example.com", key: "k", keyLocation: "https://example.com/key.txt"
   }), /hostname/);
 });
+
+test("sitemap discovery enforces per-document response size limits", async () => {
+  await assert.rejects(
+    discoverSitemapUrls("https://example.com/sitemap.xml", {
+      maxBytesPerSitemap: 8,
+      fetch: async () => new Response("<urlset></urlset>", { status: 200 })
+    }),
+    /maxBytesPerSitemap/
+  );
+});
+
+test("sitemap discovery validates timeout and response-size limits", async () => {
+  await assert.rejects(
+    discoverSitemapUrls("https://example.com/sitemap.xml", { timeoutMs: 0 }),
+    /timeoutMs/
+  );
+  await assert.rejects(
+    discoverSitemapUrls("https://example.com/sitemap.xml", { maxBytesPerSitemap: 0 }),
+    /maxBytesPerSitemap/
+  );
+});
+
+test("sitemap discovery supplies an abort signal to each request", async () => {
+  let receivedSignal;
+  await discoverSitemapUrls("https://example.com/sitemap.xml", {
+    fetch: async (_url, init) => {
+      receivedSignal = init.signal;
+      return new Response("<urlset></urlset>", { status: 200 });
+    }
+  });
+  assert.ok(receivedSignal instanceof AbortSignal);
+});
