@@ -51,7 +51,7 @@ export async function discoverSitemapUrls(
     if (visited.has(current)) continue;
     visited.add(current);
     const { response } = await fetchSitemapSafely(
-      current, fetcher, allowedHosts, AbortSignal.timeout(timeoutMs)
+      current, fetcher, allowedHosts, timeoutMs
     );
     if (!response.ok) throw new Error(`Could not fetch sitemap ${current}: HTTP ${response.status}`);
     const xml = await readSitemapBody(response, maxBytesPerSitemap);
@@ -80,7 +80,7 @@ async function fetchSitemapSafely(
   initialUrl: string,
   fetcher: typeof fetch,
   allowedHosts: Set<string>,
-  signal: AbortSignal
+  timeoutMs: number
 ): Promise<{ response: Response }> {
   let current = new URL(initialUrl);
   for (let redirects = 0; redirects <= 5; redirects++) {
@@ -89,7 +89,10 @@ async function fetchSitemapSafely(
         current.username || current.password) {
       throw new Error(`Sitemap redirect target is not allowed: ${current.hostname}`);
     }
-    const response = await fetcher(current.toString(), { signal, redirect: "manual" });
+    const response = await fetcher(current.toString(), {
+      signal: AbortSignal.timeout(timeoutMs),
+      redirect: "manual"
+    });
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const location = response.headers.get("location");
       if (!location) throw new Error("Sitemap redirect did not include a Location header");
