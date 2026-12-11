@@ -13,7 +13,8 @@ const client = new IndexNowClient({
   keyLocation: "https://example.com/INDEXNOW_KEY.txt"
 });
 
-// Each submission request has a 15-second timeout by default; set timeoutMs to override it.\nconst result = await client.submit([
+// Each submission request has a 15-second timeout by default; set timeoutMs to override it.
+const result = await client.submit([
   "https://example.com/",
   "https://example.com/new-page"
 ]);
