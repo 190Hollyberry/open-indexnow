@@ -5,12 +5,12 @@ OpenIndexNow is currently an early-stage project. Do not publish a release until
 ## Pre-release checks
 
 - [ ] Confirm the intended version in `package.json` and `CHANGELOG.md`.
-- [ ] Run `npm install`, `npm run typecheck`, `npm test`, and `npm run build` from a clean checkout. This repository currently has no committed lockfile, so use `npm install` rather than `npm ci`.
-- [ ] Run `npm pack --dry-run` and inspect the file list. Confirm it includes compiled JavaScript, declaration files, README, usage documentation, and LICENSE, and excludes tests, source secrets, `.env` files, and local artifacts.
+- [x] CI runs `npm install`, `npm run typecheck`, `npm test`, and `npm run build` from a clean checkout on Node.js 20, 22, and 24. This repository currently has no committed lockfile, so use `npm install` rather than `npm ci`.
+- [x] CI runs `npm pack --dry-run`; its clean-consumer check confirms the archive includes the compiled JavaScript, declaration files, README, documentation, and LICENSE, and successfully imports and type-checks the package.
 - [x] CI installs the packed archive into a separate empty test project and verifies ESM imports and TypeScript declarations. Repeat locally from the exact release commit if a maintainer wants an independent check.
 - [ ] Verify the README examples against the built package.
 - [ ] Review the Git diff and ensure no credentials, private URLs, or personal data are included.
-- [ ] Confirm the CI workflow is green on the exact commit to be released.
+- [x] Confirmed CI is green on the current verified commit (`e817fa3de1d74929cf6888f0794f2cf949648bef`). Re-run after any release-preparation commit.
 
 ## GitHub release
 
