@@ -28,10 +28,10 @@ jobs:
           PACKAGE_DIR="$RUNNER_TEMP/open-indexnow-package"
           CONSUMER_DIR="$RUNNER_TEMP/open-indexnow-consumer"
           mkdir -p "$PACKAGE_DIR" "$CONSUMER_DIR"
-          npm pack --pack-destination "$PACKAGE_DIR"
+          PACK_FILE="$(npm pack --pack-destination "$PACKAGE_DIR" --silent)"
           cd "$CONSUMER_DIR"
           npm init -y
-          npm install "$PACKAGE_DIR/open-indexnow-0.1.0.tgz"
+          npm install "$PACKAGE_DIR/$PACK_FILE"
           node --input-type=module -e 'import { IndexNowClient, discoverSitemapUrls, findUnseenUrls, validateUrls } from "open-indexnow"; if (![IndexNowClient, discoverSitemapUrls, findUnseenUrls, validateUrls].every(Boolean)) process.exit(1); console.log("ESM package import passed");'
           npm install --save-dev typescript
           printf '%s\n' 'import { IndexNowClient, discoverSitemapUrls, findUnseenUrls, validateUrls } from "open-indexnow";' 'const client = new IndexNowClient({ host: "example.com", key: "test", keyLocation: "https://example.com/key.txt" });' 'void client.submit(["https://example.com/"]);' 'void discoverSitemapUrls("https://example.com/sitemap.xml");' 'validateUrls(["https://example.com/"], "example.com");' 'findUnseenUrls(["https://example.com/"], []);' > smoke.ts
