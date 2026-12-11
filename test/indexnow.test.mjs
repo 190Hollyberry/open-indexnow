@@ -101,3 +101,29 @@ test("sitemap discovery enforces positive limits", async () => {
     /maxUrls/
   );
 });
+
+test("sitemap discovery supports CDATA and decodes XML entities only once", async () => {
+  const xml = '<urlset><url><loc><![CDATA[https://example.com/path?x=1&y=2]]></loc></url>' +
+    '<url><loc>https://example.com/search?q=&amp;lt;</loc></url></urlset>';
+  const urls = await discoverSitemapUrls("https://example.com/sitemap.xml", {
+    fetch: async () => new Response(xml, { status: 200 })
+  });
+  assert.deepEqual(urls, [
+    "https://example.com/path?x=1&y=2",
+    "https://example.com/search?q=&lt;"
+  ]);
+});
+
+test("sitemap discovery rejects redirects outside the configured host allowlist", async () => {
+  await assert.rejects(
+    discoverSitemapUrls("https://example.com/sitemap.xml", {
+      fetch: async () => ({
+        ok: true,
+        status: 200,
+        url: "https://evil.example/redirected.xml",
+        text: async () => "<urlset></urlset>"
+      })
+    }),
+    /redirected to a host that is not allowed/
+  );
+});
