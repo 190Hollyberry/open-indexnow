@@ -34,7 +34,7 @@ Initial public-preview release candidate. This version is early-stage and has no
 
 ### Release status
 
-- [ ] Final clean-checkout verification by a maintainer.
-- [ ] Separate-project ESM import and TypeScript declaration smoke test.
+- [x] CI clean-checkout install, type-check, tests, build, and package archive verification.
+- [x] Separate-project ESM import and TypeScript declaration smoke test in CI.
 - [ ] Git tag and GitHub release.
 - [ ] npm publication (requires explicit maintainer approval).
