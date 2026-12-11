@@ -1,0 +1,75 @@
+import { validateUrls } from "./validation.js";
+
+export interface IndexNowOptions {
+  host: string;
+  key: string;
+  keyLocation: string;
+  endpoint?: string;
+  batchSize?: number;
+  fetch?: typeof fetch;
+}
+
+export interface SubmissionBatchResult {
+  urls: string[];
+  ok: boolean;
+  status?: number;
+  error?: string;
+}
+
+export interface SubmissionResult {
+  submitted: number;
+  accepted: number;
+  rejected: number;
+  batches: SubmissionBatchResult[];
+}
+
+export class IndexNowClient {
+  private readonly options: Required<Omit<IndexNowOptions, "fetch">> & { fetcher: typeof fetch };
+
+  constructor(options: IndexNowOptions) {
+    if (!options.host.trim() || !options.key.trim()) throw new Error("host and key are required");
+    const keyUrl = new URL(options.keyLocation);
+    if (keyUrl.protocol !== "https:") throw new Error("keyLocation must use HTTPS");
+    const endpoint = options.endpoint ?? "https://api.indexnow.org/indexnow";
+    if (new URL(endpoint).protocol !== "https:") throw new Error("endpoint must use HTTPS");
+    const batchSize = options.batchSize ?? 10_000;
+    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10_000) {
+      throw new Error("batchSize must be an integer between 1 and 10000");
+    }
+    this.options = {
+      host: options.host,
+      key: options.key,
+      keyLocation: keyUrl.toString(),
+      endpoint,
+      batchSize,
+      fetcher: options.fetch ?? fetch
+    };
+  }
+
+  async submit(input: readonly string[]): Promise<SubmissionResult> {
+    const urls = validateUrls(input, this.options.host);
+    const batches: SubmissionBatchResult[] = [];
+    for (let i = 0; i < urls.length; i += this.options.batchSize) {
+      const batch = urls.slice(i, i + this.options.batchSize);
+      try {
+        const response = await this.options.fetcher(this.options.endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json; charset=utf-8" },
+          body: JSON.stringify({
+            host: this.options.host,
+            key: this.options.key,
+            keyLocation: this.options.keyLocation,
+            urlList: batch
+          })
+        });
+        batches.push({ urls: batch, ok: response.ok, status: response.status,
+          ...(!response.ok ? { error: `IndexNow endpoint returned HTTP ${response.status}` } : {}) });
+      } catch (error) {
+        batches.push({ urls: batch, ok: false,
+          error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+    const accepted = batches.filter(batch => batch.ok).reduce((n, batch) => n + batch.urls.length, 0);
+    return { submitted: urls.length, accepted, rejected: urls.length - accepted, batches };
+  }
+}
