@@ -20,7 +20,7 @@ This roadmap describes intended work, not guaranteed delivery dates. Priorities 
 - Add optional bounded retry/backoff controls with clear rate-limit behavior.
 - Improve structured logging and typed error reporting.
 - Add examples for common CMS and deployment workflows.
-- Test supported Node.js versions in CI, not only the primary CI version.
+- [x] Test Node.js 20, 22, and 24 in CI.
 
 ## Longer-term ideas
 
