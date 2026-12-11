@@ -77,6 +77,12 @@ test("constructor rejects insecure key locations and invalid batch sizes", () =>
   assert.throws(() => new IndexNowClient({
     host: "example.com", key: "k", keyLocation: "https://example.com/key.txt", batchSize: 10001
   }), /batchSize/);
+  assert.throws(() => new IndexNowClient({
+    host: "example.com", key: "k", keyLocation: "https://other.example/key.txt"
+  }), /configured host/);
+  assert.throws(() => new IndexNowClient({
+    host: "example.com/path", key: "k", keyLocation: "https://example.com/key.txt"
+  }), /hostname/);
 });
 
 test("sitemap discovery blocks cross-host sitemap references by default", async () => {
