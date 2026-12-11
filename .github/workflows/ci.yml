@@ -20,6 +20,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Check GitHub Actions example JavaScript syntax
+        run: node --check examples/github-actions/indexnow-submit.mjs
       - run: npm pack --dry-run
 
       - name: Verify packed package in a clean consumer project
