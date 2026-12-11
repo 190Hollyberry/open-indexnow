@@ -24,11 +24,11 @@ export async function discoverSitemapUrls(
     if (!response.ok) throw new Error(`Could not fetch sitemap ${current}: HTTP ${response.status}`);
     const xml = await response.text();
 
-    for (const match of xml.matchAll(/<(?:[\\w.-]+:)?sitemap\\b[^>]*>[\\s\\S]*?<(?:[\\w.-]+:)?loc[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?loc>/gi)) {
+    for (const match of xml.matchAll(/<(?:[\w.-]+:)?sitemap\b[^>]*>[\s\S]*?<(?:[\w.-]+:)?loc[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?loc>/gi)) {
       const loc = decodeXml(match[1]!.trim());
       try { queue.push(new URL(loc, current).toString()); } catch { /* malformed location */ }
     }
-    for (const match of xml.matchAll(/<(?:[\\w.-]+:)?url\\b[^>]*>[\\s\\S]*?<(?:[\\w.-]+:)?loc[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?loc>/gi)) {
+    for (const match of xml.matchAll(/<(?:[\w.-]+:)?url\b[^>]*>[\s\S]*?<(?:[\w.-]+:)?loc[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?loc>/gi)) {
       const loc = decodeXml(match[1]!.trim());
       try { found.add(new URL(loc, current).toString()); } catch { /* malformed location */ }
       if (found.size >= maxUrls) break;
