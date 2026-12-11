@@ -50,13 +50,10 @@ export async function discoverSitemapUrls(
     const current = queue.shift()!;
     if (visited.has(current)) continue;
     visited.add(current);
-    const response = await fetcher(current, { signal: AbortSignal.timeout(timeoutMs) });
+    const { response } = await fetchSitemapSafely(
+      current, fetcher, allowedHosts, AbortSignal.timeout(timeoutMs)
+    );
     if (!response.ok) throw new Error(`Could not fetch sitemap ${current}: HTTP ${response.status}`);
-    // Check the final URL too, so redirects cannot silently leave the allowlist.
-    const finalUrl = response.url ? new URL(response.url) : new URL(current);
-    if (!allowedHosts.has(finalUrl.hostname.toLowerCase())) {
-      throw new Error(`Sitemap redirected to a host that is not allowed: ${finalUrl.hostname}`);
-    }
     const xml = await readSitemapBody(response, maxBytesPerSitemap);
 
     for (const match of xml.matchAll(/<(?:[\w.-]+:)?sitemap\b[^>]*>[\s\S]*?<(?:[\w.-]+:)?loc[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?loc>/gi)) {
@@ -79,6 +76,37 @@ export async function discoverSitemapUrls(
   return [...found].slice(0, maxUrls);
 }
 
+async function fetchSitemapSafely(
+  initialUrl: string,
+  fetcher: typeof fetch,
+  allowedHosts: Set<string>,
+  signal: AbortSignal
+): Promise<{ response: Response }> {
+  let current = new URL(initialUrl);
+  for (let redirects = 0; redirects <= 5; redirects++) {
+    if ((current.protocol !== "https:" && current.protocol !== "http:") ||
+        !allowedHosts.has(current.hostname.toLowerCase()) ||
+        current.username || current.password) {
+      throw new Error(`Sitemap redirect target is not allowed: ${current.hostname}`);
+    }
+    const response = await fetcher(current.toString(), { signal, redirect: "manual" });
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("location");
+      if (!location) throw new Error("Sitemap redirect did not include a Location header");
+      if (redirects === 5) throw new Error("Sitemap exceeded the maximum of 5 redirects");
+      current = new URL(location, current);
+      continue;
+    }
+    const finalUrl = response.url ? new URL(response.url) : current;
+    if ((finalUrl.protocol !== "https:" && finalUrl.protocol !== "http:") ||
+        !allowedHosts.has(finalUrl.hostname.toLowerCase()) ||
+        finalUrl.username || finalUrl.password) {
+      throw new Error(`Sitemap redirected to a host that is not allowed: ${finalUrl.hostname}`);
+    }
+    return { response };
+  }
+  throw new Error("Sitemap exceeded the maximum of 5 redirects");
+}
 function decodeXml(value: string): string {
   const entities: Record<string, string> = {
     amp: "&", lt: "<", gt: ">", quot: '"', apos: "'"
