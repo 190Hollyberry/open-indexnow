@@ -1,0 +1,34 @@
+# Copy this file to .github/workflows/indexnow.yml in your website repository.
+name: Submit sitemap URLs to IndexNow
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 06:17 UTC. Adjust to suit your publishing schedule.
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install OpenIndexNow from GitHub
+        run: npm install --no-save github:190Hollyberry/open-indexnow
+
+      - name: Discover and submit sitemap URLs
+        run: node examples/github-actions/indexnow-submit.mjs
+        env:
+          SITE_HOST: ${{ vars.SITE_HOST }}
+          SITEMAP_URL: ${{ vars.SITEMAP_URL }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_KEY_LOCATION: ${{ vars.INDEXNOW_KEY_LOCATION }}
