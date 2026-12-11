@@ -22,7 +22,7 @@ A small, dependency-free TypeScript toolkit for discovering URLs from XML sitema
 npm install github:190Hollyberry/open-indexnow
 ```
 
-The project is not published to the npm registry yet; the command above installs directly from GitHub. See [docs/RELEASING.md](docs/RELEASING.md) for the release and npm publication checklist.
+The project is not published to the npm registry yet; the command above installs directly from GitHub. See the [0.1.0 release notes](docs/RELEASE_NOTES_0.1.0.md) for the planned first release summary and [docs/RELEASING.md](docs/RELEASING.md) for the release and npm publication checklist.
 
 ```ts
 import { IndexNowClient, discoverSitemapUrls } from "open-indexnow";
