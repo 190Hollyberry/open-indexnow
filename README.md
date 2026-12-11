@@ -15,7 +15,7 @@ A small, dependency-free TypeScript toolkit for discovering URLs from XML sitema
 ## Quick start
 
 ```bash
-npm install open-indexnow
+npm install github:190Hollyberry/open-indexnow
 ```
 
 ```ts
@@ -58,4 +58,4 @@ IndexNow submission is a notification that a URL changed; it does not guarantee 
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+No license has been selected yet; do not assume permission to redistribute until a license is added.
