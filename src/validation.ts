@@ -3,7 +3,7 @@
  * Subdomains are not accepted implicitly.
  */
 export function validateUrls(urls: readonly string[], host: string): string[] {
-  const normalizedHost = host.toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+  const normalizedHost = host.toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
   const unique = new Set<string>();
   for (const value of urls) {
     try {
