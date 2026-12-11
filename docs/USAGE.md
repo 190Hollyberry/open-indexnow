@@ -23,17 +23,21 @@ if (result.rejected > 0) console.error(result.batches);
 ## Discover URLs from a sitemap
 
 ```ts
-import { discoverSitemapUrls, validateUrls } from "open-indexnow";
+import { discoverSitemapUrls, validateUrls, findUnseenUrls } from "open-indexnow";
 
 const discovered = await discoverSitemapUrls("https://example.com/sitemap.xml");
 const sameHost = validateUrls(discovered, "example.com");
+
+// Load this snapshot from your own database or durable storage.
+const previouslySubmitted = ["https://example.com/"];
+const changed = findUnseenUrls(sameHost, previouslySubmitted);
 ```
 
-Sitemap indexes are followed recursively. Set `maxSitemaps` and `maxUrls` to bound work on large or untrusted sitemap trees.
+Sitemap indexes are followed recursively. Set `maxSitemaps` and `maxUrls` to bound work on large sitemap trees. For safety, sitemap documents are fetched only from the root sitemap's hostname by default. If your sitemap index intentionally references another trusted host, pass it explicitly with `allowedSitemapHosts: ["example.com", "static.example.net"]`. Redirect destinations are checked against the same allowlist.
 
 ## Incremental submissions
 
-Persist the set of URLs you have already submitted in your own database or deployment storage. Compare the latest sitemap discovery with that set, then submit only newly published or changed URLs. This package deliberately does not maintain hidden state or assume a storage provider.
+Use `findUnseenUrls(currentUrls, previouslySeenUrls)` to calculate the difference between the latest discovery and a prior snapshot. Persist the returned URLs in your own database or deployment storage only after the corresponding submission succeeds. The helper does not maintain hidden state or assume a storage provider. It detects URLs that are new to the snapshot; detecting content changes at an existing URL requires your own last-modified, content-hash, or CMS event tracking.
 
 ## Result handling
 
