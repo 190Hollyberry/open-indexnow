@@ -41,7 +41,7 @@ export class IndexNowClient {
     }
     const host = hostUrl.hostname.toLowerCase();
     const keyUrl = new URL(options.keyLocation);
-    if (keyUrl.hostname.toLowerCase() !== host) {
+    if (keyUrl.hostname.toLowerCase() !== host || keyUrl.username || keyUrl.password || keyUrl.port) {
       throw new Error("keyLocation must be hosted on the configured host");
     }
     if (keyUrl.protocol !== "https:") throw new Error("keyLocation must use HTTPS");
