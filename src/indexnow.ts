@@ -5,7 +5,7 @@ export interface IndexNowOptions {
   key: string;
   keyLocation: string;
   endpoint?: string;
-  /** Maximum time in milliseconds allowed for each submission request. Defaults to 15000. */\n  timeoutMs?: number;\n  batchSize?: number;
+  batchSize?: number;
   /** Maximum time in milliseconds allowed for each submission request. Defaults to 15000. */
   timeoutMs?: number;
   fetch?: typeof fetch;
