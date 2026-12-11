@@ -168,3 +168,47 @@ test("sitemap discovery supplies an abort signal to each request", async () => {
   });
   assert.ok(receivedSignal instanceof AbortSignal);
 });
+
+test("sitemap discovery blocks off-allowlist redirects before following them", async () => {
+  const requested = [];
+  await assert.rejects(
+    discoverSitemapUrls("https://example.com/sitemap.xml", {
+      fetch: async (url, init) => {
+        requested.push({ url, redirect: init.redirect });
+        return new Response(null, {
+          status: 302,
+          headers: { location: "https://evil.example/private.xml" }
+        });
+      }
+    }),
+    /redirect target is not allowed/
+  );
+  assert.deepEqual(requested, [{
+    url: "https://example.com/sitemap.xml",
+    redirect: "manual"
+  }]);
+});
+
+test("sitemap discovery follows same-host redirects manually", async () => {
+  const requested = [];
+  const urls = await discoverSitemapUrls("https://example.com/sitemap.xml", {
+    fetch: async (url, init) => {
+      requested.push({ url, redirect: init.redirect });
+      if (url.endsWith("/sitemap.xml")) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: "/actual.xml" }
+        });
+      }
+      return new Response("<urlset><url><loc>https://example.com/page</loc></url></urlset>", {
+        status: 200
+      });
+    }
+  });
+  assert.deepEqual(urls, ["https://example.com/page"]);
+  assert.deepEqual(requested.map(item => item.url), [
+    "https://example.com/sitemap.xml",
+    "https://example.com/actual.xml"
+  ]);
+  assert.ok(requested.every(item => item.redirect === "manual"));
+});
