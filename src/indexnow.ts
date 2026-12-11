@@ -30,6 +30,7 @@ export class IndexNowClient {
     if (!options.host.trim() || !options.key.trim()) throw new Error("host and key are required");
     const hostUrl = new URL("https://" + options.host);
     if (hostUrl.hostname.toLowerCase() !== options.host.toLowerCase() ||
+        hostUrl.port || hostUrl.username || hostUrl.password ||
         hostUrl.pathname !== "/" || hostUrl.search || hostUrl.hash) {
       throw new Error("host must be a hostname without a scheme, port, path, query, or fragment");
     }
