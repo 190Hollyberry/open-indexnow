@@ -72,8 +72,8 @@ function decodeXml(value: string): string {
     amp: "&", lt: "<", gt: ">", quot: '"', apos: "'"
   };
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
-    .replace(/&(#x[0-9a-fA-F]+|#\\d+|amp|lt|gt|quot|apos);/g, (entity, name: string) => {
+    .replace(/<!\[CDATA\[([\s\\S]*?)\]\]>/g, "$1")
+    .replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (entity, name: string) => {
       if (name[0] !== "#") return entities[name] ?? entity;
       const codePoint = name[1]?.toLowerCase() === "x"
         ? Number.parseInt(name.slice(2), 16)
