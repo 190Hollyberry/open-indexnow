@@ -127,3 +127,12 @@ test("sitemap discovery rejects redirects outside the configured host allowlist"
     /redirected to a host that is not allowed/
   );
 });
+
+test("constructor rejects ports and credentials in configured host", () => {
+  assert.throws(() => new IndexNowClient({
+    host: "example.com:8443", key: "k", keyLocation: "https://example.com/key.txt"
+  }), /hostname/);
+  assert.throws(() => new IndexNowClient({
+    host: "user@example.com", key: "k", keyLocation: "https://example.com/key.txt"
+  }), /hostname/);
+});
