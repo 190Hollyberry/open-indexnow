@@ -71,3 +71,7 @@ OpenIndexNow is released under the [MIT License](LICENSE). You may use, copy, mo
 ## Submission responses
 
 HTTP 200 means the endpoint received the submission; HTTP 202 is also treated as accepted while key verification is pending. Neither response guarantees crawling, indexing, ranking, or traffic.
+
+## Community and contributing
+
+OpenIndexNow is looking for independent testers and contributors. See the [community testing guide](docs/COMMUNITY.md) for useful feedback areas, safe reporting practices, and ways to help. Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md).
