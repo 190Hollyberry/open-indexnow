@@ -61,4 +61,4 @@ IndexNow submission is a notification that a URL changed; it does not guarantee 
 
 ## License
 
-No license has been selected yet; do not assume permission to redistribute until a license is added.
+OpenIndexNow is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the conditions in the license.
