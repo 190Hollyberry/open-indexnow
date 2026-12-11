@@ -1,7 +1,7 @@
 ---
 name: Feature request
 about: Suggest an improvement or use case
- title: "[Feature]: "
+title: "[Feature]: "
 labels: enhancement
 assignees: ""
 ---
