@@ -2,7 +2,7 @@
 
 ## Configure a client
 
-The IndexNow key is a site-verification token. Publish a UTF-8 text file containing exactly that key at the HTTPS `keyLocation` URL before submitting URLs.
+The IndexNow key is a site-verification token. Publish a UTF-8 text file containing exactly that key at the HTTPS `keyLocation` URL before submitting URLs. Submission requests have a 15-second timeout by default; configure `timeoutMs` to change the per-request limit.
 
 ```ts
 import { IndexNowClient } from "open-indexnow";
@@ -13,7 +13,7 @@ const client = new IndexNowClient({
   keyLocation: "https://example.com/INDEXNOW_KEY.txt"
 });
 
-const result = await client.submit([
+// Each submission request has a 15-second timeout by default; set timeoutMs to override it.\nconst result = await client.submit([
   "https://example.com/",
   "https://example.com/new-page"
 ]);
