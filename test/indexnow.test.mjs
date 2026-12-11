@@ -316,3 +316,17 @@ test("validateUrls rejects URLs containing embedded credentials", () => {
     []
   );
 });
+
+
+test("submission accepts only documented IndexNow success statuses", async () => {
+  const client = new IndexNowClient({
+    host: "example.com", key: "test-key-123",
+    keyLocation: "https://example.com/key.txt",
+    fetch: async () => new Response(null, { status: 204 })
+  });
+  const result = await client.submit(["https://example.com/page"]);
+  assert.equal(result.accepted, 0);
+  assert.equal(result.rejected, 1);
+  assert.equal(result.batches[0].status, 204);
+  assert.match(result.batches[0].error, /204/);
+});
