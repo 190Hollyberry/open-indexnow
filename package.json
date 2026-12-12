@@ -1,6 +1,6 @@
 {
   "name": "open-indexnow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A dependency-free TypeScript IndexNow client with sitemap discovery, URL validation, and batched submissions.",
   "type": "module",
   "main": "./dist/index.js",
@@ -18,7 +18,7 @@
     "docs/USAGE.md",
     "docs/GITHUB_ACTIONS.md",
     "docs/COMMUNITY.md",
-    "docs/RELEASE_NOTES_0.1.0.md",
+    "docs/RELEASE_NOTES_0.1.1.md",
     "LICENSE"
   ],
   "license": "MIT",
