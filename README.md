@@ -4,7 +4,7 @@
 
 A small, dependency-free TypeScript toolkit for discovering URLs from XML sitemaps and submitting them to the [IndexNow](https://www.indexnow.org/) protocol.
 
-> Status: early development (0.1.0). CI builds, type-checks, and tests the project on Node.js 20, 22, and 24. Review provider requirements and validate your deployment before production use.
+> Status: early development (0.1.1). CI builds, type-checks, and tests the project on Node.js 20, 22, and 24. Review provider requirements and validate your deployment before production use.
 
 ## Features
 
@@ -18,11 +18,17 @@ A small, dependency-free TypeScript toolkit for discovering URLs from XML sitema
 
 ## Quick start
 
+Install from the public npm registry:
+
+```bash
+npm install open-indexnow
+```
+
+Or install directly from GitHub:
+
 ```bash
 npm install github:190Hollyberry/open-indexnow
 ```
-
-The project is not published to the npm registry yet; the command above installs directly from GitHub. See the [0.1.0 release notes](docs/RELEASE_NOTES_0.1.0.md) for the planned first release summary and [docs/RELEASING.md](docs/RELEASING.md) for the release and npm publication checklist.
 
 ```ts
 import { IndexNowClient, discoverSitemapUrls } from "open-indexnow";
